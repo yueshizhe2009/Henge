@@ -16,6 +16,8 @@ int henge_vm_boot_linux(const char *kernel, const char *initrd, const char *cmdl
                         int cpus, uint32_t fb_width, uint32_t fb_height, char *err, size_t errlen);
 /* The running machine is the Linux one: it cannot be saved (instant resume) yet. */
 int henge_vm_is_linux(void);
+/* 0 off/not running, 1 requested but not matched, 2 validated guest routine. */
+int henge_vm_software_identity_status(void);
 /* Installs macOS from an IPSW onto a new machine (blank disk and auxiliary
    storage): boots the ROM in DFU mode and runs the restore over its USB port,
    as Virtualization.framework's installer does. workdir is scratch space.

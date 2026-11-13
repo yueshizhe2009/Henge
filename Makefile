@@ -70,8 +70,8 @@ $(B)/henge-agent.gz: $(B)/henge-agent
 $(B)/share.o: host/share.c host/share.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(B)/hengevm: host/main.c $(ENGINE) $(DEV) $(B)/pvg_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/audio_mac.o $(B)/vm.o $(B)/snapshot.o $(B)/usb_host.o $(B)/mac-restore/libhengerestore.a
-	$(CC) $(CFLAGS) host/main.c $(ENGINE) $(DEV) $(B)/pvg_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/audio_mac.o $(B)/vm.o $(B)/snapshot.o $(B)/usb_host.o $(B)/mac-restore/libhengerestore.a -lz -lcompression -framework Foundation -framework CFNetwork -framework Security -framework SystemConfiguration -framework IOKit $(SLIRP_LIBS) -framework AudioToolbox -framework ParavirtualizedGraphics -framework Metal -framework IOSurface \
+$(B)/hengevm: host/main.c $(ENGINE) $(DEV) $(B)/pvg_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/audio_mac.o $(B)/vm.o $(B)/legacy_vmm.o $(B)/legacy_vmm_policy.o $(B)/legacy_dtree.o $(B)/snapshot.o $(B)/usb_host.o $(B)/mac-restore/libhengerestore.a
+	$(CC) $(CFLAGS) host/main.c $(ENGINE) $(DEV) $(B)/pvg_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/audio_mac.o $(B)/vm.o $(B)/legacy_vmm.o $(B)/legacy_vmm_policy.o $(B)/legacy_dtree.o $(B)/snapshot.o $(B)/usb_host.o $(B)/mac-restore/libhengerestore.a -lz -lcompression -framework Foundation -framework CFNetwork -framework Security -framework SystemConfiguration -framework IOKit $(SLIRP_LIBS) -framework AudioToolbox -framework ParavirtualizedGraphics -framework Metal -framework IOSurface \
 	    -framework Foundation -framework CoreGraphics -framework ImageIO -framework UniformTypeIdentifiers -framework CoreFoundation \
 	    -framework AppKit -framework QuartzCore -o $@
 
@@ -111,12 +111,16 @@ $(B)/test_shutdown: tests/test_shutdown.c $(ENGINE)
 $(B)/test_dns_lifecycle: tests/test_dns_lifecycle.c $(B)/dns_proxy.o
 	$(CC) $(CFLAGS) $^ -o $@
 
-$(B)/test_vm_lifecycle: tests/test_vm_lifecycle.c ios/Henge/Native/henge-vm.c $(ENGINE) $(DEV) $(B)/vm.o $(B)/snapshot.o $(B)/audio_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/usb_host.o
+$(B)/test_vm_lifecycle: tests/test_vm_lifecycle.c ios/Henge/Native/henge-vm.c $(ENGINE) $(DEV) $(B)/vm.o $(B)/legacy_vmm.o $(B)/legacy_vmm_policy.o $(B)/legacy_dtree.o $(B)/snapshot.o $(B)/audio_mac.o $(B)/net_slirp.o $(B)/dns_proxy.o $(B)/share.o $(B)/usb_host.o
 	$(CC) $(CFLAGS) -Iios/Henge/Native $^ $(SLIRP_LIBS) $(METAL_LIBS) -framework AudioToolbox -lcompression -o $@
 
 test-vm-lifecycle: $(B)/test_vm_lifecycle
 	$(B)/test_vm_lifecycle
 .PHONY: test-vm-lifecycle
+
+test-jit-high-room:
+	python3 tests/test_jit_high_room.py
+.PHONY: test-jit-high-room
 
 $(B)/test_pvg_lifecycle: tests/test_pvg_lifecycle.m $(ENGINE) $(DEV)
 	$(CC) $(CFLAGS) -fobjc-arc $^ $(METAL_LIBS) -o $@
@@ -161,7 +165,7 @@ IB = build/ios
 ifneq ($(wildcard ios/deps-gpu/include/virgl/virglrenderer.h),)
 IOS_CFLAGS += -DHV_VIRGL -DHV_VIRGL_ANGLE -DHV_VIRGL_DLOPEN -Iios/deps-gpu/include/virgl -Iios/deps-gpu/include
 endif
-IOS_SRC = $(wildcard core/*.c) host/prof_ios.c host/fault_bench.c host/jit_region.c host/disk.c host/vm.c host/snapshot.c host/net_slirp.c host/dns_proxy.c host/share.c host/audio_mac.c host/hvsparse.c host/diskgrow.c host/usb_host.c \
+IOS_SRC = $(wildcard core/*.c) host/prof_ios.c host/fault_bench.c host/jit_region.c host/disk.c host/vm.c host/legacy_vmm.c host/legacy_vmm_policy.c host/legacy_dtree.c host/snapshot.c host/net_slirp.c host/dns_proxy.c host/share.c host/audio_mac.c host/hvsparse.c host/diskgrow.c host/usb_host.c \
           $(filter-out devices/pvg_mac.m,$(wildcard devices/*.c))
 IOS_OBJ = $(patsubst %.c,$(IB)/%.o,$(IOS_SRC)) $(IB)/host/enter.o $(IB)/devices/pvg_metal.o $(IB)/devices/vgpu_metal.o
 
@@ -406,3 +410,34 @@ $(B)/hengelinux: tools/hengelinux.c $(ENGINE) $(MACLX_OBJ)
 	$(CC) $(CFLAGS) $(MAC_SAN) tools/hengelinux.c $(ENGINE) $(MACLX_OBJ) -o $@
 mac-linux-test: $(B)/hengelinux
 .PHONY: mac-linux-test
+$(B)/test_legacy_vmm: tests/test_legacy_vmm.c $(B)/legacy_vmm_policy.o
+	$(CC) $(CFLAGS) $^ -o $@
+.PHONY: test-legacy-vmm
+test-legacy-vmm: $(B)/test_legacy_vmm
+	$(B)/test_legacy_vmm
+
+$(B)/test_compat: tests/test_compat.c $(ENGINE)
+	$(CC) $(CFLAGS) $^ -o $@
+.PHONY: test-compat
+test-compat: $(B)/test_compat
+	$(B)/test_compat
+
+$(B)/test_software_identity: tests/test_software_identity.swift ios/Henge/SoftwareIdentity.swift | $(B)
+	xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -module-cache-path $(B)/swift-module-cache $^ -o $@
+.PHONY: test-software-identity
+test-software-identity: $(B)/test_software_identity
+	$(B)/test_software_identity
+
+$(B)/icloud_guest_probe: tools/icloud_guest_probe.m | $(B)
+	xcrun --sdk macosx clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall -Wextra -Werror $< -framework Foundation -framework IOKit -o $@
+	codesign -f -s - $@
+
+$(B)/icloud_drive_probe: tools/icloud_drive_probe.m | $(B)
+	xcrun --sdk macosx clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall -Wextra -Werror $< -framework Foundation -o $@
+	codesign -f -s - $@
+
+$(B)/test_legacy_dtree: tests/test_legacy_dtree.c $(B)/legacy_dtree.o
+	$(CC) $(CFLAGS) $^ -o $@
+.PHONY: test-legacy-dtree
+test-legacy-dtree: $(B)/test_legacy_dtree
+	$(B)/test_legacy_dtree

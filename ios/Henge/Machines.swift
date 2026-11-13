@@ -13,6 +13,7 @@ struct VirtualMac: Identifiable, Codable, Hashable {
     var added = Date()
     var osName: String?
     var lastUsed: Date?
+    var softwareIdentity: SoftwareIdentity?
     /// The size macOS is told its screen is. Macs made before this was a choice have none: 16:9.
     var screenWidth: Int?
     var screenHeight: Int?
@@ -55,7 +56,10 @@ enum GuestMemory {
         // more) and iOS: an iPad Pro M4 compressed 7 GB and then closed Henge four minutes in. 3 GB there; macOS
         // makes up the difference with its own swap, on the Mac's disk, which iOS has none of.
         let physical = ProcessInfo.processInfo.physicalMemory >> 20
-        let fits: UInt64 = physical <= 6700 ? 2048 : physical <= 8700 ? 3072 : UInt64.max
+        // merged build: the 8 GB band used to stop at 3072 MB. It now offers up to 6144 MB, and the
+        // largest mapping and the free room below still cap what the Mac actually gets; macOS's own
+        // swap on the Mac's disk makes up the rest.
+        let fits: UInt64 = physical <= 6700 ? 2048 : physical <= 8700 ? 6144 : UInt64.max
         let ram = min(UInt64(mac.ramMB), room, reach > 512 ? reach - 512 : 0, fits) / 512 * 512
         HengeLog.log("session", "guest RAM \(ram) MB (asked \(mac.ramMB), disk room \(room), largest mapping \(reach), this device fits \(fits == UInt64.max ? "any" : String(fits)))")
         return ram
@@ -71,6 +75,7 @@ private struct MachineFile: Codable {
     /// The Linux machine (tools/linux/make-ubuntu-disk.sh writes these): "linux", and its kernel's command line.
     var kind: String?
     var cmdline: String?
+    var softwareIdentity: SoftwareIdentity?
 }
 
 @MainActor
@@ -146,9 +151,11 @@ final class Machines: ObservableObject {
             if fm.fileExists(atPath: marker.path), let data = try? Data(contentsOf: item.appendingPathComponent("machine.json")),
                let info = try? JSONDecoder().decode(MachineFile.self, from: data),
                fm.fileExists(atPath: item.appendingPathComponent("disk.img").path) {
+                guard info.softwareIdentity?.isValid != false else { continue }
                 let diskBytes = (try? fm.attributesOfItem(atPath: item.appendingPathComponent("disk.img").path)[.size] as? NSNumber)?.int64Value ?? 0
                 var mac = VirtualMac(id: id, name: info.name ?? "Mac", ecid: info.ecid ?? 0, seed: info.seed ?? 0,
                                      ramMB: info.ramMB ?? Device.suggestedRAMGB * 1024, diskBytes: diskBytes)
+                mac.softwareIdentity = info.softwareIdentity
                 let os = (try? String(contentsOf: marker, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 mac.osName = os.isEmpty ? nil : os
                 (mac.screenWidth, mac.screenHeight) = Device.fittingScreen
@@ -197,10 +204,15 @@ final class Machines: ObservableObject {
         do {
             let data = try Data(contentsOf: folder.appendingPathComponent("machine.json"))
             let info = try JSONDecoder().decode(MachineFile.self, from: data)
+            guard info.softwareIdentity?.isValid != false else { throw message("This Mac's software identity is invalid.") }
+            if let identity = info.softwareIdentity, all.contains(where: { $0.softwareIdentity?.id == identity.id }) {
+                throw message("A Mac with this software identity is already listed. Use that Mac, or create a new Mac.")
+            }
             let missing = Self.requiredFiles(folder).filter { !FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) }
             guard missing.isEmpty, Self.hasDisk(folder) else { throw message("The folder is missing \((missing + (Self.hasDisk(folder) ? [] : ["disk.img"])).joined(separator: ", ")).") }
             var mac = VirtualMac(name: info.name ?? folder.lastPathComponent, ecid: info.ecid ?? 0, seed: info.seed ?? 0,
                                  ramMB: info.ramMB ?? 2048, diskBytes: 0)
+            mac.softwareIdentity = info.softwareIdentity
             if info.kind == "linux" {
                 mac.kind = "linux"
                 mac.cmdline = info.cmdline
@@ -338,6 +350,7 @@ final class Machines: ObservableObject {
                 try fm.copyItem(at: mac.aux, to: partial.appendingPathComponent("auxiliary.bin"))
                 info["ecid"] = mac.ecid
                 info["seed"] = mac.seed
+                if let identity = mac.softwareIdentity { info["softwareIdentity"] = identity.manifest }
             }
             try JSONSerialization.data(withJSONObject: info).write(to: partial.appendingPathComponent("machine.json"))
             let source = mac.disk.path, target = partial.appendingPathComponent(Self.packedDisk).path
