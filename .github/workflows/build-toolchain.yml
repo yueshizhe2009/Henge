@@ -1,0 +1,56 @@
+# 放进 fork 仓库的 .github/workflows/build-toolchain.yml
+#
+# 在 GitHub 的 macOS runner 上跑 Tomba247/Henge 的
+# tools/phone-kit/make_toolchain.sh，产出可放进
+# Files › Henge › Projects 的 Toolchain.zip。
+#
+# ⚠ 产物含 Apple 的编译器与 iPhone SDK：
+#    仅供本人设备使用，不要发布到 Release 或公开分享。
+
+name: Build phone toolchain
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  kit:
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out Henge (phone-kit branch)
+        uses: actions/checkout@v4
+        with:
+          ref: mac-apps-terminal-upstream
+          path: Henge
+
+      - name: Install build dependencies
+        run: brew install python@3 ninja cmake
+
+      - name: Show toolchain versions
+        run: |
+          xcode-select -p
+          xcrun --sdk iphoneos --show-sdk-path
+          brew --prefix
+          ls $(brew --prefix)/Cellar | grep -i python
+
+      - name: Make toolchain
+        working-directory: Henge
+        env:
+          BREW: /opt/homebrew
+        run: |
+          zsh tools/phone-kit/make_toolchain.sh "$RUNNER_TEMP/Toolchain"
+          du -sh "$RUNNER_TEMP/Toolchain"
+
+      - name: Package
+        run: |
+          cd "$RUNNER_TEMP"
+          zip -qry Toolchain.zip Toolchain
+          ls -lh Toolchain.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toolchain
+          path: ${{ runner.temp }}/Toolchain.zip
+          retention-days: 7
