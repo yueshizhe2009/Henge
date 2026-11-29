@@ -33,6 +33,10 @@ struct ExternalMacDisplayModifier: ViewModifier {
         let session = content
             .onAppear { LegacyExternalDisplay.shared.begin(presentation) }
             .onDisappear { LegacyExternalDisplay.shared.end(presentation) }
+#if HENGE_SDK26
+        // This build's SDK has no scene-accessory API: the legacy scene delegate above is all there is.
+        session
+#else
         if #available(iOS 27.0, *) { // the compiler requires this to call the iOS 27 sceneAccessory API
             session.sceneAccessory {
                 ExternalNonInteractiveAccessory {
@@ -42,5 +46,6 @@ struct ExternalMacDisplayModifier: ViewModifier {
         } else {
             session
         }
+#endif
     }
 }

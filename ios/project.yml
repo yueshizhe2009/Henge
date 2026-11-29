@@ -19,6 +19,9 @@ settings:
     SWIFT_OPTIMIZATION_LEVEL: "-O"
     GCC_OPTIMIZATION_LEVEL: "3"
     CLANG_C_LANGUAGE_STANDARD: c11
+    # The CI runner's SDK is iOS 26: its Swift refuses the iOS 27 scene-accessory API by name.
+    # Remove this line once the build runs on Xcode 27 (the code is kept behind it either way).
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: HENGE_SDK26
 
 targets:
   Henge:
