@@ -14,6 +14,7 @@ struct SessionView: View {
     @State private var bootAttempt = 0
     @State private var cpusOn: Int32 = 0
     @State private var userCode = false
+    @State private var softwareIdentityActive = false
     @State private var blocksPerSecond: Double = 0
     @State private var framesOut: UInt64 = 0
     @State private var framesIn: UInt64 = 0
@@ -620,6 +621,15 @@ struct SessionView: View {
                     Text("Less drawing for the emulated CPUs: window and Dock animations, desktop widgets, the screen saver and a moving wallpaper go, and macOS stops downloading updates by itself (look for them in System Settings, Software Update). Open Terminal on the Mac, tap the button and press Return, type the Mac's password when it asks, then log out and back in. Also turn on Reduce Motion and Reduce Transparency in the Mac's System Settings, Accessibility. Undo puts it back, apart from the wallpaper. Needs the Mac's keyboard layout to be U.S.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                if mac.softwareIdentity != nil {
+                    Section("Apple Account compatibility") {
+                        Text(softwareIdentityActive ? "Compatibility is active. Sign in from macOS System Settings."
+                             : userCode ? "Compatibility is unavailable with this macOS build. Supports macOS 15.6.1."
+                             : "Waiting for macOS to start. Supports macOS 15.6.1.")
+                        Text("This Mac keeps its own software identity. iMessage and FaceTime are not supported yet. Instant Resume is unavailable.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
                 Section("Log") {
                     VStack(alignment: .leading, spacing: 1) {
                         ForEach(Array(log.suffix(30).enumerated()), id: \.offset) { _, line in
@@ -675,6 +685,11 @@ struct SessionView: View {
         JITBootstrap.releaseLingeringDebugger()
         Sharing.prepare()
         EngineTuning.apply()
+        // Every boot, not only the install: the engine takes the identity from the environment.
+        guard SoftwareIdentity.prepare(mac.softwareIdentity) else {
+            error = "This Mac's software identity is invalid."
+            return
+        }
         henge_vm_set_display(UInt32(mac.screen.width), UInt32(mac.screen.height))
         // About This Mac's chip: this device's ("Apple A20 Pro"), where it said "Apple M1 (Virtual)". henge-env.txt can name another.
         if getenv("HV_SOC_NAME") == nil, let chip = Device.chipName {
@@ -731,6 +746,7 @@ struct SessionView: View {
             }
             cpusOn = henge_vm_cpus_on()
             userCode = userCode || henge_vm_guest_el0() != 0
+            softwareIdentityActive = henge_vm_software_identity_status() == 2
             let now = Date(), blocks = henge_vm_blocks()
             blocksPerSecond = Double(blocks &- lastBlocks) / max(now.timeIntervalSince(lastTime), 0.001)
             lastBlocks = blocks

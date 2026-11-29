@@ -42,6 +42,24 @@ struct MacSettingsView: View {
                 .padding(17)
                 .deskCard()
 
+                DeskHeading("Apple Account")
+                VStack(alignment: .leading, spacing: 8) {
+                    if let identity = mac.softwareIdentity {
+                        Text(identity.serial).font(.system(size: 15, design: .monospaced))
+                        Text("This Mac keeps its own software identity for Apple Account sign-in. iMessage and FaceTime are not supported yet, and Instant Resume is unavailable.")
+                            .font(.system(size: 13)).foregroundStyle(Desk.dim)
+                    } else {
+                        Text("Adds the software identity (serial, board and MAC) macOS needs to sign in to an Apple Account. Experimental: it is applied the next time this Mac starts; if macOS still refuses, install 15.6.1 again with compatibility on.")
+                            .font(.system(size: 13)).foregroundStyle(Desk.dim)
+                        Button("Add a software identity") {
+                            mac.softwareIdentity = SoftwareIdentity.make()
+                            save()
+                        }
+                    }
+                }
+                .padding(17)
+                .deskCard()
+
                 DeskHeading("Processors")
                 VStack(alignment: .leading, spacing: 8) {
                     Stepper(value: $cpus, in: 1...Device.maxCPUs) {
