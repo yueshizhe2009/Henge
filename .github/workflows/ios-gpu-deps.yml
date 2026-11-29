@@ -12,7 +12,7 @@ name: iOS GPU libraries
 
 on:
   push:
-    branches: ["claude/linux-runner-crash-flumcd"]
+    branches: ["claude/linux-runner-crash-flumcd", "merge/all"]
     paths:
       - "ios/scripts/build-gpu-deps.sh"
       - ".github/workflows/ios-gpu-deps.yml"
