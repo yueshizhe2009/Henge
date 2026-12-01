@@ -19,6 +19,16 @@
       "versions": [
         {
           "version": "0.3.0",
+          "buildVersion": "101.107",
+          "date": "2026-12-01T05:06:52Z",
+          "branch": "merge/fusion-2026-12",
+          "localizedDescription": "What changed: Hardware: drop the Metal-derived chipName the identity merge left beside the DeviceIdentity one\nBranch: merge/fusion-2026-12 \u00b7 commit a712f80\n\nUnofficial fork build. Henge is made by Leviidev (github.com/Leviidev/Henge) and its contributors, and all credit for Henge goes to them. This fork (github.com/Tomba247/Henge) only adds experimental features on top, such as the Linux machine (Ubuntu and Kali desktops). It isn't affiliated with or endorsed by the Henge project: report problems with these builds to Tomba247, not to Henge.",
+          "downloadURL": "https://github.com/yueshizhe2009/Henge/releases/download/henge-linux-7/Henge.ipa",
+          "size": 8405897,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.3.0",
           "buildVersion": "101.105",
           "date": "2026-11-29T01:43:39Z",
           "branch": "merge/all",
@@ -406,16 +416,6 @@
           "downloadURL": "https://github.com/Tomba247/Henge/releases/download/claude/linux-runner-crash-flumcd-83/Henge.ipa",
           "size": 12175281,
           "minOSVersion": "17.0"
-        },
-        {
-          "version": "0.3.0",
-          "buildVersion": "101.82",
-          "date": "2026-11-19T23:05:47Z",
-          "localizedDescription": "What changed: Kali GNOME machine: built and tested beside Ubuntu GNOME and Kali Xfce, released as Henge-Kali-GNOME.zip\nBranch: claude/linux-runner-crash-flumcd \u00b7 commit ae1b9ae\n\nUnofficial fork build. Henge is made by Leviidev (github.com/Leviidev/Henge) and its contributors, and all credit for Henge goes to them. This fork (github.com/Tomba247/Henge) only adds experimental features on top, such as the Linux machine (Ubuntu and Kali desktops). It isn't affiliated with or endorsed by the Henge project: report problems with these builds to Tomba247, not to Henge.",
-          "downloadURL": "https://github.com/Tomba247/Henge/releases/download/claude/linux-runner-crash-flumcd-82/Henge.ipa",
-          "size": 12173529,
-          "minOSVersion": "17.0",
-          "branch": "claude/linux-runner-crash-flumcd"
         }
       ],
       "appPermissions": {
@@ -430,11 +430,11 @@
         }
       },
       "version": "0.3.0",
-      "buildVersion": "101.105",
-      "versionDate": "2026-11-29T01:43:39Z",
-      "versionDescription": "What changed: Apply a Mac's software identity on every boot, and let an existing Mac get one\nBranch: merge/all \u00b7 commit be8bf2c\n\nUnofficial fork build. Henge is made by Leviidev (github.com/Leviidev/Henge) and its contributors, and all credit for Henge goes to them. This fork (github.com/Tomba247/Henge) only adds experimental features on top, such as the Linux machine (Ubuntu and Kali desktops). It isn't affiliated with or endorsed by the Henge project: report problems with these builds to Tomba247, not to Henge.",
-      "downloadURL": "https://github.com/yueshizhe2009/Henge/releases/download/henge-linux-5/Henge.ipa",
-      "size": 12699337,
+      "buildVersion": "101.107",
+      "versionDate": "2026-12-01T05:06:52Z",
+      "versionDescription": "What changed: Hardware: drop the Metal-derived chipName the identity merge left beside the DeviceIdentity one\nBranch: merge/fusion-2026-12 \u00b7 commit a712f80\n\nUnofficial fork build. Henge is made by Leviidev (github.com/Leviidev/Henge) and its contributors, and all credit for Henge goes to them. This fork (github.com/Tomba247/Henge) only adds experimental features on top, such as the Linux machine (Ubuntu and Kali desktops). It isn't affiliated with or endorsed by the Henge project: report problems with these builds to Tomba247, not to Henge.",
+      "downloadURL": "https://github.com/yueshizhe2009/Henge/releases/download/henge-linux-7/Henge.ipa",
+      "size": 8405897,
       "minOSVersion": "17.0"
     }
   ],
