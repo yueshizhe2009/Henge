@@ -43,16 +43,25 @@ static pthread_mutex_t clip_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t clip_cond = PTHREAD_COND_INITIALIZER;
 static char *device_clip; /* the device's, for the guest */
 static unsigned long device_seq;
+static unsigned long device_delivered; /* the newest seq the guest's helper has fetched */
 static char *guest_clip; /* the guest's, until the device takes it */
 static time_t agent_seen;
 
-void hv_share_set_clipboard(const char *text) {
+unsigned long hv_share_set_clipboard(const char *text) {
     pthread_mutex_lock(&clip_mu);
     free(device_clip);
     device_clip = strdup(text);
-    device_seq++;
+    unsigned long seq = ++device_seq;
     pthread_cond_broadcast(&clip_cond);
     pthread_mutex_unlock(&clip_mu);
+    return seq;
+}
+
+int hv_share_clipboard_delivered(unsigned long seq) {
+    pthread_mutex_lock(&clip_mu);
+    int delivered = device_delivered >= seq;
+    pthread_mutex_unlock(&clip_mu);
+    return delivered;
 }
 
 char *hv_share_take_clipboard(void) {
@@ -719,6 +728,7 @@ static int clipboard_get(Conn *c, Request *r) {
     agent_seen = time(NULL);
     unsigned long seq = device_seq;
     char *text = seq > since && device_clip ? strdup(device_clip) : NULL;
+    if (text) device_delivered = seq; /* the helper is about to read it: the device may paste now */
     pthread_mutex_unlock(&clip_mu);
     char headers[64];
     snprintf(headers, sizeof headers, "X-Henge-Seq: %lu\r\n", seq);

@@ -60,18 +60,25 @@ static NSData *request(NSString *method, NSString *path, NSData *body, int *stat
 }
 
 static NSInteger lastChange;
+static dispatch_queue_t putQueue; // one clipboard PUT at a time, in the order the copies happened
 
 // The device's clipboard, as it changes. The server holds each request until there is something new.
 static void followDevice(void) {
     unsigned long seq = 0;
+    unsigned backoffMs = 200;
     for (BOOL first = YES;; first = NO) {
         int status = 0;
         unsigned long now = seq;
         NSData *body = request(@"GET", [NSString stringWithFormat:@"/.henge/clipboard?since=%lu", first ? ULONG_MAX >> 1 : seq], nil, &status, &now);
         if (!body) {
-            sleep(5);
+            // The guest's network drops now and then (a resume, a link flap). Retry soon
+            // rather than after 5 s: the device may be pasting right now, and a fixed
+            // 800 ms wait in the app meant Cmd-V hit the Mac's old clipboard.
+            usleep(backoffMs * 1000);
+            backoffMs = backoffMs < 2000 ? backoffMs * 2 : 2000;
             continue;
         }
+        backoffMs = 200;
         BOOL news = !first && status == 200 && now != seq;
         seq = now; // what the device had before this helper started isn't news
         if (!news) continue;
@@ -89,15 +96,23 @@ static void followDevice(void) {
 // The Mac's clipboard goes to the device, unless the app that copied it marked it as secret.
 static void checkClipboard(void) {
     NSPasteboard *board = NSPasteboard.generalPasteboard;
-    if (board.changeCount == lastChange) return;
-    lastChange = board.changeCount;
-    if ([board.types containsObject:@"org.nspasteboard.ConcealedType"]) return;
+    NSInteger change = board.changeCount;
+    if (change == lastChange) return;
+    if ([board.types containsObject:@"org.nspasteboard.ConcealedType"]) { lastChange = change; return; }
     NSString *text = [board stringForType:NSPasteboardTypeString];
     NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
-    if (!data.length) return;
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+    if (!data.length) { lastChange = change; return; }
+    lastChange = change;
+    dispatch_async(putQueue, ^{
         int status = 0;
         request(@"PUT", @"/.henge/clipboard", data, &status, NULL);
+        if (status < 200 || status >= 300) {
+            // Not delivered (the network was down): let the next tick send it again.
+            // Unless the person copied something newer meanwhile: that change is next.
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (NSPasteboard.generalPasteboard.changeCount == change) lastChange = -1;
+            });
+        }
     });
 }
 
@@ -121,6 +136,7 @@ static void keepMounted(void) {
 int main(void) {
     @autoreleasepool {
         lastChange = NSPasteboard.generalPasteboard.changeCount;
+        putQueue = dispatch_queue_create("henge.clipboard.put", DISPATCH_QUEUE_SERIAL);
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ followDevice(); });
         keepMounted();
         [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) { (void)timer; checkClipboard(); }];

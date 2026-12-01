@@ -55,8 +55,19 @@ enum Sharing {
     static func paste(_ text: String) {
         Task { @MainActor in
             if helperRunning {
-                henge_share_set_clipboard(text)
-                try? await Task.sleep(nanoseconds: 800_000_000) // for the helper to put it on the Mac's clipboard
+                let seq = henge_share_set_clipboard(text)
+                // Wait until the helper has actually taken it, not a fixed guess: after
+                // a dropped connection (a resume, a network flap) the helper used to
+                // sleep 5 s, and Cmd-V landed while the Mac still had the old clipboard.
+                // Every 50 ms checks the server's delivery counter; past 3 s, paste anyway.
+                var delivered = false
+                for _ in 0..<60 {
+                    if henge_share_clipboard_delivered(seq) != 0 { delivered = true; break }
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                }
+                if !delivered { HengeLog.log("share", "clipboard \(seq) not fetched by the helper in 3 s; pasting anyway") }
+                // The helper puts it on the Mac's pasteboard on its main queue, after the read.
+                try? await Task.sleep(nanoseconds: 150_000_000)
                 Keys.chord(Keys.command, "v")
             } else {
                 await Keys.typeSlowly(text)
