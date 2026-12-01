@@ -1,11 +1,68 @@
 import SwiftUI
 import UIKit
 
-/// What a running Mac shares with this device: the Shared folder in Files, and the clipboard. The Mac mounts
+/// What a running Mac shares with this device: a folder in Files, and the clipboard. The Mac mounts
 /// the folder and follows the clipboard through a small helper (host/share.c, tools/henge-agent.m).
 enum Sharing {
-    static var folder: URL {
+    /// Where the folder is unless the person chooses another one: Files, Henge, Shared.
+    static var defaultFolder: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Shared", isDirectory: true)
+    }
+
+    /// A folder the person chose in Settings, kept across launches with a security-scoped bookmark.
+    /// Nothing when they haven't chosen one, or when the folder has gone since.
+    private(set) static var chosenFolder: URL?
+
+    /// The folder a Mac sees: the chosen one, or the default. Read after `restoreFolder()`.
+    static var folder: URL { chosenFolder ?? defaultFolder }
+    static var isCustomFolder: Bool { chosenFolder != nil }
+
+    /// How the folder reads in Settings: its name in Files.
+    static var folderLabel: String { folder.lastPathComponent }
+
+    private static let bookmarkKey = "henge.share.folderBookmark"
+
+    /// Resolves the bookmark saved by `setFolder`, once per launch, before anything reads `folder`.
+    /// The resolved URL keeps its security scope open while Henge runs, so the WebDAV server and the
+    /// helper reach a folder outside Henge's own container (iCloud Drive, another app's folder).
+    static func restoreFolder() {
+        guard chosenFolder == nil, let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return }
+        var stale = false
+        do {
+            let url = try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            _ = url.startAccessingSecurityScopedResource()
+            chosenFolder = url
+            if stale { try? saveBookmark(for: url) }
+            HengeLog.log("share", "shared folder: \(url.path)")
+        } catch {
+            HengeLog.log("share", "the chosen shared folder is gone (\(error.localizedDescription)); using the default folder")
+            UserDefaults.standard.removeObject(forKey: bookmarkKey)
+        }
+    }
+
+    /// Shares `url` from the next Mac start instead of the default folder.
+    static func setFolder(_ url: URL) throws {
+        // False for a folder Henge already owns (its own Documents); the picker's folders are outside.
+        _ = url.startAccessingSecurityScopedResource()
+        try saveBookmark(for: url)
+        chosenFolder = url
+        HengeLog.log("share", "shared folder set to \(url.path)")
+    }
+
+    /// Back to Files, Henge, Shared from the next Mac start.
+    static func useDefaultFolder() {
+        UserDefaults.standard.removeObject(forKey: bookmarkKey)
+        chosenFolder = nil
+        HengeLog.log("share", "shared folder back to the default")
+    }
+
+    private static func saveBookmark(for url: URL) throws {
+        let data = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        UserDefaults.standard.set(data, forKey: bookmarkKey)
     }
 
     static let setUpCommand = "curl -s http://10.0.2.4/.henge/install | sh"
@@ -15,17 +72,21 @@ enum Sharing {
 
     /// Before a Mac starts.
     static func prepare() {
+        restoreFolder()
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // The app's log in the folder too, so the Mac (and whoever reads its share) sees it as it is written: a hard
         // link to the same file in Documents, nothing copied. henge-prev.log, the run before (a crash's log), likewise.
-        // Linked again at every start, since each launch begins a new henge.log (HengeLog.start).
-        let logs = HengeLog.logFileURL.deletingLastPathComponent()
-        for name in ["henge.log", "henge-prev.log"] {
-            let source = logs.appendingPathComponent(name), link = folder.appendingPathComponent(name)
-            try? FileManager.default.removeItem(at: link)
-            if FileManager.default.fileExists(atPath: source.path) {
-                do { try FileManager.default.linkItem(at: source, to: link) }
-                catch { HengeLog.log("share", "\(name) not linked into the shared folder: \(error.localizedDescription)") }
+        // Linked again at every start, since each launch begins a new henge.log (HengeLog.start). Only the default
+        // folder gets them: a folder the person chose is theirs, not somewhere Henge should leave its logs.
+        if !isCustomFolder {
+            let logs = HengeLog.logFileURL.deletingLastPathComponent()
+            for name in ["henge.log", "henge-prev.log"] {
+                let source = logs.appendingPathComponent(name), link = folder.appendingPathComponent(name)
+                try? FileManager.default.removeItem(at: link)
+                if FileManager.default.fileExists(atPath: source.path) {
+                    do { try FileManager.default.linkItem(at: source, to: link) }
+                    catch { HengeLog.log("share", "\(name) not linked into the shared folder: \(error.localizedDescription)") }
+                }
             }
         }
         // A Unix socket's path can't be long, so the short temporary folder.

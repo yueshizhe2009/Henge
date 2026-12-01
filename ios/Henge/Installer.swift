@@ -209,7 +209,7 @@ final class Installer: NSObject, ObservableObject {
     // MARK: The new machine
 
     private func prepare(name: String, ramMB: Int, rom: URL, diskGiB: Int, identity: SoftwareIdentity?) throws -> VirtualMac {
-        guard Self.supportedDiskGiB.contains(diskGiB) else { throw message("Unsupported disk size.") }
+        guard Self.supportedDiskGiB.contains(diskGiB) else { throw message("Unsupported disk size.".loc) }
         let capacity = Int64(diskGiB) << 30
         // A new machine identity, as VZMacMachineIdentifier makes one: a random ECID.
         let ecid = UInt64.random(in: 1 << 40 ..< 1 << 62)
@@ -227,7 +227,7 @@ final class Installer: NSObject, ObservableObject {
         try h.truncate(atOffset: UInt64(capacity)) // sparse: blocks are only used as macOS writes them
         try h.close()
         let diskSize = try fm.attributesOfItem(atPath: mac.disk.path)[.size] as? NSNumber
-        guard diskSize?.int64Value == capacity else { throw message("Could not create the selected disk size.") }
+        guard diskSize?.int64Value == capacity else { throw message("Could not create the selected disk size.".loc) }
         guard henge_make_aux(mac.aux.path) == 0 else { throw message("Cannot create the auxiliary storage.".loc) }
         var info: [String: Any] = ["name": name, "ecid": ecid, "seed": 0, "ramMB": ramMB]
         if let identity { info["softwareIdentity"] = identity.manifest }
@@ -250,7 +250,7 @@ final class Installer: NSObject, ObservableObject {
         setenv("HV_WRITE_CACHE", "0", 1) // the ~15 GB the restore writes goes straight to storage (host/disk.c); this process runs no other Mac
         let work = mac.directory.appendingPathComponent("restore", isDirectory: true)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
-        guard SoftwareIdentity.prepare(mac.softwareIdentity) else { throw message("This Mac's software identity is invalid.") }
+        guard SoftwareIdentity.prepare(mac.softwareIdentity) else { throw message("This Mac's software identity is invalid.".loc) }
         var buffer = [CChar](repeating: 0, count: 256)
         let rc = henge_vm_install(mac.rom.path, mac.disk.path, mac.aux.path, mac.ecid, ipsw.path, work.path, ram, Int32(cpus),
                                   &buffer, buffer.count)

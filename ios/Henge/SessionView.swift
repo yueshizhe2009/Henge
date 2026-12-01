@@ -589,6 +589,7 @@ struct SessionView: View {
                 }
                 Section("Sharing") {
                     LabeledContent("Clipboard and folder", value: helperRunning ? "On" : "Not set up")
+                    LabeledContent("Shared folder", value: Sharing.folderLabel)
                     if !helperRunning {
                         Button("Type the Set Up Command") {
                             showDetails = false
@@ -623,9 +624,9 @@ struct SessionView: View {
                 }
                 if mac.softwareIdentity != nil {
                     Section("Apple Account compatibility") {
-                        Text(softwareIdentityActive ? "Compatibility is active. Sign in from macOS System Settings."
-                             : userCode ? "Compatibility is unavailable with this macOS build. Supports macOS 15.6.1."
-                             : "Waiting for macOS to start. Supports macOS 15.6.1.")
+                        Text((softwareIdentityActive ? "Compatibility is active. Sign in from macOS System Settings."
+                              : userCode ? "Compatibility is unavailable with this macOS build. Supports macOS 15.6.1."
+                              : "Waiting for macOS to start. Supports macOS 15.6.1.").loc)
                         Text("This Mac keeps its own software identity. iMessage and FaceTime are not supported yet. Instant Resume is unavailable.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }

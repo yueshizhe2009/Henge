@@ -210,12 +210,15 @@ final class Machines: ObservableObject {
         do {
             let data = try Data(contentsOf: folder.appendingPathComponent("machine.json"))
             let info = try JSONDecoder().decode(MachineFile.self, from: data)
-            guard info.softwareIdentity?.isValid != false else { throw message("This Mac's software identity is invalid.") }
+            guard info.softwareIdentity?.isValid != false else { throw message("This Mac's software identity is invalid.".loc) }
             if let identity = info.softwareIdentity, all.contains(where: { $0.softwareIdentity?.id == identity.id }) {
-                throw message("A Mac with this software identity is already listed. Use that Mac, or create a new Mac.")
+                throw message("A Mac with this software identity is already listed. Use that Mac, or create a new Mac.".loc)
             }
             let missing = Self.requiredFiles(folder).filter { !FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) }
-            guard missing.isEmpty, Self.hasDisk(folder) else { throw message("The folder is missing \((missing + (Self.hasDisk(folder) ? [] : ["disk.img"])).joined(separator: ", ")).") }
+            guard missing.isEmpty, Self.hasDisk(folder) else {
+                let names = (missing + (Self.hasDisk(folder) ? [] : ["disk.img"])).joined(separator: ", ")
+                throw message("The folder is missing %@.".locFormat(names))
+            }
             var mac = VirtualMac(name: info.name ?? folder.lastPathComponent, ecid: info.ecid ?? 0, seed: info.seed ?? 0,
                                  ramMB: info.ramMB ?? 2048, diskBytes: 0)
             mac.softwareIdentity = info.softwareIdentity
@@ -226,7 +229,7 @@ final class Machines: ObservableObject {
                 mac.screenWidth = 1280
                 mac.screenHeight = 800
             } else if info.ecid == nil {
-                throw message("machine.json has no ECID: it is not a Mac exported by Henge.")
+                throw message("machine.json has no ECID: it is not a Mac exported by Henge.".loc)
             }
             importing = mac.name
             unpacked = 0
@@ -258,7 +261,7 @@ final class Machines: ObservableObject {
                     }
                 }
                 try? fm.removeItem(at: dest)
-                throw message("The packed disk could not be unpacked (not enough space, or a damaged backup).")
+                throw message("The packed disk could not be unpacked (not enough space, or a damaged backup).".loc)
             }
                 if move { try? fm.removeItem(at: packed) }
             }
@@ -341,7 +344,7 @@ final class Machines: ObservableObject {
         let free = (try? Self.root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
         let needed = Int64(used) + (256 << 20)
         if free > 0 && free < needed {
-            throw message("Backing up \(mac.name) needs up to \(ByteText.string(UInt64(needed))) free; this \(Device.name) has \(ByteText.string(UInt64(free))). Deleting a downloaded macOS installer (Install macOS, swipe it) frees about 16 GB.")
+            throw message("Backing up %@ needs up to %@ free; this %@ has %@. Deleting a downloaded macOS installer (Install macOS, swipe it) frees about 16 GB.".locFormat(mac.name, ByteText.string(UInt64(needed)), Device.name, ByteText.string(UInt64(free))))
         }
         try fm.createDirectory(at: partial, withIntermediateDirectories: true)
         do {
@@ -366,7 +369,7 @@ final class Machines: ObservableObject {
                     Task { @MainActor in Machines.shared.exported = fraction }
                 }, nil) == 0
             }.value
-            guard ok else { throw message("The disk could not be written (not enough space?).") }
+            guard ok else { throw message("The disk could not be written (not enough space?).".loc) }
             // Read back and checked before it is called a backup.
             exported = 0
             checking = true
@@ -376,7 +379,7 @@ final class Machines: ObservableObject {
                     Task { @MainActor in Machines.shared.exported = fraction }
                 }, nil) == 0
             }.value
-            guard whole else { throw message("The backup did not read back as it was written, so it was not kept.") }
+            guard whole else { throw message("The backup did not read back as it was written, so it was not kept.".loc) }
             let size = (try? fm.attributesOfItem(atPath: target)[.size] as? Int64) ?? 0
             lastExportBytes = size
             HengeLog.log("machines", "backup: \(ByteText.string(UInt64(used))) packed to \(ByteText.string(UInt64(max(size, 0))))")

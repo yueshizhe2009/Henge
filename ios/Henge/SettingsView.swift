@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @ObservedObject private var jit = JITCoordinator.shared
@@ -32,6 +33,10 @@ struct SettingsView: View {
     @AppStorage(InstantResume.key) private var instantResume = false
     @AppStorage(KeepAlive.key) private var keepAlive = true
     @AppStorage(MacAppsFeature.key) private var macApps = false
+    @State private var choosingSharedFolder = false
+    @State private var sharedFolderName = Sharing.folderLabel
+    @State private var customSharedFolder = Sharing.isCustomFolder
+    @State private var sharedFolderError: String?
 
     /// The second footer paragraph: how you click, given the selected input mode.
     private var inputDescription: String {
@@ -209,6 +214,20 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .listRowBackground(Desk.card)
+                Section("Shared Folder") {
+                    LabeledContent("Folder", value: sharedFolderName)
+                    Button("Choose Folder…") { choosingSharedFolder = true }
+                    if customSharedFolder {
+                        Button("Use the Default Folder") {
+                            Sharing.useDefaultFolder()
+                            sharedFolderName = Sharing.folderLabel
+                            customSharedFolder = false
+                        }
+                    }
+                    Text("The Mac mounts this folder as its Henge folder: whatever is in it appears in the Mac's home folder, and what the Mac saves there comes back. Choose any folder on this iPad; Henge keeps access to it with a bookmark. A change applies the next time a Mac starts.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                .listRowBackground(Desk.card)
                 Section("Appearance") {
                     Picker("Appearance", selection: $appearance) {
                         ForEach(DeskAppearance.allCases) { Text($0.title).tag($0) }
@@ -245,6 +264,29 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Desk.page)
             .navigationTitle("Settings")
+            .fileImporter(isPresented: $choosingSharedFolder, allowedContentTypes: [.folder]) { result in
+                switch result {
+                case .success(let url):
+                    do {
+                        try Sharing.setFolder(url)
+                        sharedFolderName = Sharing.folderLabel
+                        customSharedFolder = true
+                    } catch {
+                        sharedFolderError = error.localizedDescription
+                    }
+                case .failure(let error):
+                    // Cancelling the picker is not a failure worth an alert.
+                    if (error as? CocoaError)?.code != .userCancelled { sharedFolderError = error.localizedDescription }
+                }
+            }
+            .alert("The Folder Can't Be Shared", isPresented: Binding(
+                get: { sharedFolderError != nil },
+                set: { if !$0 { sharedFolderError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(sharedFolderError ?? "")
+            }
         }
     }
 }

@@ -440,3 +440,142 @@
 "Open Dopamine and go to its Settings." = "打开 Dopamine 并进入其设置。";
 "JIT is on. a Mac can start." = "JIT 已开启，可以启动 Mac 了。";
 "This installation can only wait about 30 seconds in the background, so go to Settings straight away." = "此安装在后台只能等待约 30 秒，请立即前往“设置”。";
+
+/* ===== 自定义共享文件夹（2026-12-02） ===== */
+"Shared folder" = "共享文件夹";
+"Shared Folder" = "共享文件夹";
+"Folder" = "文件夹";
+"Choose Folder…" = "选择文件夹…";
+"Use the Default Folder" = "使用默认文件夹";
+"The Mac mounts this folder as its Henge folder: whatever is in it appears in the Mac's home folder, and what the Mac saves there comes back. Choose any folder on this iPad; Henge keeps access to it with a bookmark. A change applies the next time a Mac starts." = "Mac 会把此文件夹挂载为它的 Henge 文件夹：其中的内容会出现在 Mac 的主文件夹里，Mac 保存在那里的内容也会回到这里。可以选择这台 iPad 上的任意文件夹；Henge 会通过书签保留访问权限。更改在下次启动 Mac 时生效。";
+"The Folder Can't Be Shared" = "无法共享此文件夹";
+
+/* ===== InstallView / Installer（Tomba 线新增） ===== */
+"For the Mac this installs. To change a Mac you already have, tap it in Macs and set its memory there." = "用于本次安装的 Mac。要更改已有的 Mac，请在“Mac”中点它，并在那里设置内存。";
+"Disk size" = "磁盘大小";
+"Choose the disk size for this new Mac. Storage is used as the disk fills up. The size cannot be changed here after installation." = "选择这台新 Mac 的磁盘大小。存储空间会随磁盘写入而占用。安装后无法在这里更改大小。";
+"Apple Account compatibility (experimental)" = "Apple 账户兼容性（实验性）";
+"Unsupported disk size. Choose 64, 128, 256 or 512 GiB." = "不支持的磁盘大小。请选择 64、128、256 或 512 GiB。";
+"Apple Account compatibility has not been verified for this macOS build." = "尚未验证此 macOS 版本的 Apple 账户兼容性。";
+"Unsupported disk size." = "不支持的磁盘大小。";
+"Could not create the selected disk size." = "无法创建所选大小的磁盘。";
+"This Mac's software identity is invalid." = "这台 Mac 的软件身份无效。";
+
+/* ===== MacSettingsView 新增 ===== */
+"Apple Account" = "Apple 账户";
+"This Mac keeps its own software identity for Apple Account sign-in. iMessage and FaceTime are not supported yet, and Instant Resume is unavailable." = "这台 Mac 会保留自己的软件身份用于登录 Apple 账户。目前尚不支持 iMessage 和 FaceTime，且“即时恢复”不可用。";
+"Adds the software identity (serial, board and MAC) macOS needs to sign in to an Apple Account. Experimental: it is applied the next time this Mac starts; if macOS still refuses, install 15.6.1 again with compatibility on." = "添加 macOS 登录 Apple 账户所需的软件身份（序列号、主板和 MAC）。实验性：下次启动此 Mac 时生效；如果 macOS 仍然拒绝，请开启兼容性后重新安装 15.6.1。";
+"Add a software identity" = "添加软件身份";
+"Now start the Mac, open Terminal and run this, so macOS uses the new space:\n\ndiskutil apfs resizeContainer disk0s2 0" = "现在启动 Mac，打开终端并运行以下命令，让 macOS 使用新空间：\n\ndiskutil apfs resizeContainer disk0s2 0";
+"Make the disk %lld GB?" = "把磁盘扩大到 %lld GB？";
+"Make it %lld GB" = "扩大到 %lld GB";
+"Everything on the Mac is kept, and it only takes space as macOS uses it. It can't be made smaller again, so make a backup first. The Mac must be shut down; a saved Mac (instant resume) is dropped." = "Mac 上的一切都会保留，且只有在 macOS 使用时才会占用空间。之后无法再缩小，所以请先备份。Mac 必须处于关机状态；已保存的 Mac（即时恢复）将被丢弃。";
+"Back Up" = "备份";
+"Delete this Mac" = "删除这台 Mac";
+"Making the disk bigger… keep Henge open" = "正在扩大磁盘…请保持 Henge 打开";
+"Make Disk Bigger…" = "扩大磁盘…";
+
+/* ===== Machines / 备份与导入提示 ===== */
+"A Mac with this software identity is already listed. Use that Mac, or create a new Mac." = "已存在使用此软件身份的 Mac。请使用那台 Mac，或新建一台 Mac。";
+"The packed disk could not be unpacked (not enough space, or a damaged backup)." = "无法解包打包的磁盘（空间不足，或备份已损坏）。";
+"The disk could not be written (not enough space?)." = "无法写入磁盘（空间不足？）。";
+"The backup did not read back as it was written, so it was not kept." = "备份读回的内容与写入时不一致，因此未保留。";
+"Backing up %@ needs up to %@ free; this %@ has %@. Deleting a downloaded macOS installer (Install macOS, swipe it) frees about 16 GB." = "备份 %@ 最多需要 %@ 可用空间；这台 %@ 有 %@。删除已下载的 macOS 安装器（在“安装 macOS”中左滑）可释放约 16 GB。";
+
+/* ===== MacApps ===== */
+"Bring in a .dmg or an .app from Files, put one in Files → Henge → Mac Apps, or try Henge's sample programs." = "从“文件”导入 .dmg 或 .app，或把它放进“文件 > Henge > Mac Apps”，也可以试试 Henge 的示例程序。";
+"A .dmg or a Program…" = "一个 .dmg 或程序…";
+"An .app…" = "一个 .app…";
+"A terminal suits programs you type into, such as Claude Code. It starts in Files → Henge → Projects. It can start the Toolchain's programs; others are refused, as iOS allows none." = "终端适合运行需要输入命令的程序，例如 Claude Code。它从“文件 > Henge > Projects”启动。它可以启动工具链中的程序；其他程序会被拒绝，因为 iOS 不允许运行它们。";
+"Disconnect" = "断开连接";
+"1. Make a token on GitHub" = "1. 在 GitHub 上创建令牌";
+"Connect" = "连接";
+"This build has no sample programs." = "此版本没有示例程序。";
+"Arguments (optional)" = "参数（可选）";
+"Show Terminal" = "显示终端";
+"Open in a Terminal" = "在终端中打开";
+"Not connected" = "未连接";
+"2. Paste it here" = "2. 粘贴到这里";
+"Claude can read and save to the repositories you allowed. A change here counts for GitHub's own tools after Henge is opened again." = "Claude 可以读取并保存到你允许的仓库。再次打开 Henge 后，这里的更改才会对 GitHub 自家工具生效。";
+"For private repositories, saving work, pull requests and issues. On GitHub's page choose the repositories (Only select repositories), then Generate and copy. It stays in this iPhone's Keychain and, while Claude runs, in a file only Henge reads. Public repositories need none." = "用于私有仓库、保存工作、拉取请求和议题。在 GitHub 页面上选择仓库（Only select repositories），然后生成并复制。令牌保存在此 iPhone 的钥匙串中；Claude 运行时还会写入一个仅 Henge 可读的文件。公共仓库不需要令牌。";
+"GitHub does not accept this token: it may be mistyped or have expired." = "GitHub 不接受此令牌：可能输入有误或已过期。";
+"GitHub answered %lld." = "GitHub 返回了 %lld。";
+"The Keychain refused it." = "钥匙串拒绝了它。";
+"GitHub cannot be reached: %@" = "无法连接 GitHub：%@";
+"Connected as %@" = "已连接为 %@";
+"Bring In %@" = "导入 %@";
+"The file couldn't be opened: %@" = "无法打开文件：%@";
+
+/* ===== MacTerminal ===== */
+"Nothing to copy" = "没有可复制的内容";
+"Nothing to paste" = "没有可粘贴的内容";
+"Could not start it: %@" = "无法启动：%@";
+"Scroll to the bottom" = "滚动到底部";
+"Copy Link" = "复制链接";
+"Open Link" = "打开链接";
+"Copy Everything" = "复制全部";
+"Copy everything" = "复制全部";
+"Open this page?" = "打开此页面？";
+"Open in Safari" = "在 Safari 中打开";
+"Hide" = "隐藏";
+"Show controls" = "显示控制项";
+"Hide controls" = "隐藏控制项";
+"Shut down" = "关闭";
+"Keyboard" = "键盘";
+"Turn on AssistiveTouch to use this mouse with the Mac" = "开启“辅助触控”才能用鼠标操作 Mac";
+"Cancel" = "取消";
+"OK" = "好";
+
+/* ===== SessionView：Apple 账户兼容性与共享提示 ===== */
+"Apple Account compatibility" = "Apple 账户兼容性";
+"Compatibility is active. Sign in from macOS System Settings." = "兼容性已启用。请从 macOS“系统设置”登录。";
+"Compatibility is unavailable with this macOS build. Supports macOS 15.6.1." = "此 macOS 版本无法使用兼容性。支持 macOS 15.6.1。";
+"Waiting for macOS to start. Supports macOS 15.6.1." = "正在等待 macOS 启动。支持 macOS 15.6.1。";
+"This Mac keeps its own software identity. iMessage and FaceTime are not supported yet. Instant Resume is unavailable." = "这台 Mac 会保留自己的软件身份。目前尚不支持 iMessage 和 FaceTime。“即时恢复”不可用。";
+"There is not room for this Mac's memory: it needs a few GB of free storage." = "没有足够空间容纳这台 Mac 的内存：需要几 GB 可用存储空间。";
+"Less drawing for the emulated CPUs: window and Dock animations, desktop widgets, the screen saver and a moving wallpaper go, and macOS stops downloading updates by itself (look for them in System Settings, Software Update). Open Terminal on the Mac, tap the button and press Return, type the Mac's password when it asks, then log out and back in. Also turn on Reduce Motion and Reduce Transparency in the Mac's System Settings, Accessibility. Undo puts it back, apart from the wallpaper. Needs the Mac's keyboard layout to be U.S." = "减少模拟 CPU 的绘制负担：关闭窗口和程序坞动画、桌面小组件、屏幕保护程序和动态壁纸，并让 macOS 停止自动下载更新（可在“系统设置 > 软件更新”中手动检查）。在 Mac 上打开终端，点此按钮并按回车，按提示输入 Mac 密码，然后注销并重新登录。同时请在 Mac 的“系统设置 > 辅助功能”中开启“减弱动态效果”和“降低透明度”。撤销命令可恢复除壁纸外的设置。需要 Mac 的键盘布局为美式。";
+
+/* ===== SettingsView：鼠标、声音、性能、Linux、引擎选项、后台、致谢 ===== */
+"Tap to click. Hold until the phone ticks, then move to drag (windows, selections). Hold and lift without moving to right-click. Tap, then tap and hold, also drags." = "轻点即点按。按住直到设备轻震，然后移动即可拖拽（窗口、选择）。按住后不移动并抬起为右键。先轻点，再按住并移动也可拖拽。";
+"A Mac's memory is kept out of this limit once JIT is on. If iOS refuses that, it uses free storage instead." = "开启 JIT 后，Mac 的内存不再计入此限制。如果 iOS 不允许，则改用可用存储空间。";
+"Pointer speed changes apply the next time a Mac starts. Scroll speed applies immediately to two-finger touch gestures, physical trackpads, and mouse wheels." = "指针速度在下次启动 Mac 时生效。滚动速度会立即应用于双指触控手势、实体触控板和鼠标滚轮。";
+"Mouse" = "鼠标";
+"One pointer that follows the mouse" = "跟随鼠标的单一指针";
+"Madeira's way (follow iOS's pointer)" = "Madeira 方式（跟随 iOS 指针）";
+"Mouse speed" = "鼠标速度";
+"A mouse works through AssistiveTouch. With one pointer on, Henge draws the Mac's pointer right where the mouse is, as Madeira does, so it never trails behind. Changes apply the next time Henge starts." = "鼠标通过“辅助触控”工作。开启单一指针后，Henge 会像 Madeira 一样把 Mac 的指针直接画在鼠标位置，因此不会滞后。更改在下次启动 Henge 时生效。";
+"Sound" = "声音";
+"Microphone" = "麦克风";
+"The Mac gets this device's microphone as a sound input. It is recorded only while an app on the Mac is listening. Without headphones the Mac can hear its own sound. Applies the next time a Mac starts." = "Mac 会把此设备的麦克风作为声音输入。只有在 Mac 上的应用正在监听时才会录音。不戴耳机时，Mac 可能听到自己的声音。下次启动 Mac 时生效。";
+"CPUs sleep while waiting for each other" = "CPU 互相等待时休眠";
+"Programs at fixed addresses (faster, less secure)" = "程序使用固定地址（更快，但安全性较低）";
+"Grouped memory accesses (experimental)" = "分组内存访问（实验性）";
+"Display refresh events (experimental)" = "显示刷新事件（实验性）";
+"Direct app memory (prototype, may crash)" = "应用直接内存（原型，可能崩溃）";
+"Engine profile in the log (diagnosis)" = "日志中的引擎性能分析（诊断）";
+"macOS draws a frame for every refresh: 30 Hz leaves the most of the emulated CPU to apps, at the cost of choppier animation; 60 Hz is smoother. Faster disk writes order them without waiting for a full sync; a sudden power loss could lose the last ones. Quicker wake keeps an idle CPU watching for work for 50 µs, at some battery cost. Grouped memory accesses check a page once for several accesses next to each other, at the cost of somewhat more translated code. Superblocks let translated code run past conditional branches. Programs at fixed addresses: macOS and Linux load every program at a random address each time it starts, and Henge then has to translate it again; with this on they load at the same address every time, so starting programs (compiling, opening apps) takes about half the time once Henge has seen them. It turns off a protection inside the virtual machine (address randomization), which makes a program there easier to attack by something already running in it. Changes apply the next time a Mac starts." = "macOS 每次刷新都会绘制一帧：30 Hz 把最多的模拟 CPU 留给应用，代价是动画更不流畅；60 Hz 更顺滑。更快的磁盘写入会先排序而不等待完整同步；突然断电可能丢失最后几次写入。更快唤醒会让空闲 CPU 在 50 微秒内继续查看是否有工作，代价是一些电量。分组内存访问会为相邻的多次访问只检查一次页面，代价是翻译后的代码略多。超级块让翻译后的代码跨越条件分支继续执行。固定地址：macOS 和 Linux 每次启动程序都会加载到随机地址，Henge 必须重新翻译；开启后每次加载到同一地址，因此 Henge 见过的程序启动（编译、打开应用）约快一倍。它会关闭虚拟机内部的一项保护（地址随机化），这会让其中已有的程序更容易被攻击。更改在下次启动 Mac 时生效。";
+"Linux" = "Linux";
+"3D graphics on the GPU" = "GPU 上的 3D 图形";
+"A Linux machine's OpenGL runs on the phone's GPU (virgl, drawn with Metal through ANGLE) when this build of Henge carries the GPU libraries. Off, Linux draws with the CPU. Applies the next time a Linux machine starts." = "当此版本的 Henge 带有 GPU 库时，Linux 机器的 OpenGL 会运行在手机的 GPU 上（virgl，经 ANGLE 用 Metal 绘制）。关闭时，Linux 用 CPU 绘制。下次启动 Linux 机器时生效。";
+"Don't wait for the GPU" = "不等待 GPU";
+"Linux's 3D drawing is queued for the GPU while Linux keeps running, instead of Linux stopping until each piece is drawn: smoother. Off, Linux waits for every piece, as earlier builds did. Applies the next time a Linux machine starts." = "Linux 的 3D 绘制会排入 GPU 队列，同时 Linux 继续运行，而不是停下来等每一块画完：更流畅。关闭时，Linux 会像早期版本一样等待每一块。下次启动 Linux 机器时生效。";
+"Engine options" = "引擎选项";
+"For testing: one NAME=value on each line, for example HV_JIT_SEGMENTS=32. The same as the file henge-env.txt in Henge's folder in the Files app. They apply the next time a Mac or Linux machine starts; clear the box to go back to Henge's own settings. A line HENGE_LOG_URL=https://… sends Henge's log to that address while Henge is open, a piece a minute, for whoever is helping you: only use an address you were given for that." = "用于测试：每行一个 NAME=value，例如 HV_JIT_SEGMENTS=32。等同于“文件”应用里 Henge 文件夹中的 henge-env.txt。它们在下次启动 Mac 或 Linux 机器时生效；清空输入框可恢复 Henge 自己的设置。HENGE_LOG_URL=https://… 这一行会在 Henge 打开期间，每分钟向该地址发送一段日志，供帮助你的人查看：只使用别人专门给你的地址。";
+"In the Background" = "后台运行";
+"Keep Henge awake" = "保持 Henge 唤醒";
+"While a Mac is open, macOS is installing, or Claude works in the Mac Apps terminal, Henge stays awake when you leave it or the screen locks, so iOS is much less likely to close it, and an install or Claude's work goes on. A running Mac waits, paused, until you are back. Henge plays silence to do this; other apps' audio is not interrupted." = "当 Mac 打开、macOS 正在安装，或 Claude 在 Mac Apps 终端中工作时，你离开 Henge 或锁屏后它会保持唤醒，因此 iOS 关闭它的可能性大大降低，安装或 Claude 的工作也能继续。正在运行的 Mac 会暂停等待你回来。Henge 通过播放静音来实现这一点；不会打断其他应用的声音。";
+"Credits" = "致谢";
+"Henge and its engine" = "Henge 及其引擎";
+"Henge, its engine and running macOS on iPhone are the work of Leviidev and Henge's contributors." = "Henge、其引擎以及在 iPhone 上运行 macOS，是 Leviidev 和 Henge 贡献者们的作品。";
+"Linux machines, coding terminal" = "Linux 机器、编码终端";
+"This is an unofficial fork of Henge. Tomba247 added the Linux machines and the terminal and toolchain for Claude Code." = "这是 Henge 的非官方分支。Tomba247 添加了 Linux 机器，以及面向 Claude Code 的终端和工具链。";
+"The Mac supplies a small pointer image. Enlarging it can look blurry; 1× is the sharpest on an iPad. Scroll speed applies immediately to touch, trackpads, and mouse wheels." = "Mac 提供的是小尺寸指针图像。放大后可能显得模糊；在 iPad 上 1× 最清晰。滚动速度会立即应用于触控、触控板和鼠标滚轮。";
+"Connected" = "已连接";
+"%@ wants to open %@." = "%@ 想要打开 %@。";
+"Copy" = "复制";
+"Paste" = "粘贴";
+"Copied" = "已复制";
+"iOS refused: use the blue Paste button" = "iOS 拒绝了访问：请使用蓝色“粘贴”按钮";
+"Ended (%lld). Quit Henge to run it again." = "已结束（%lld）。退出 Henge 后可再次运行。";
+"The folder is missing %@." = "文件夹中缺少 %@。";
+"machine.json has no ECID: it is not a Mac exported by Henge." = "machine.json 没有 ECID：这不是 Henge 导出的 Mac。";

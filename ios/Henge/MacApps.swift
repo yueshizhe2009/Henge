@@ -102,7 +102,7 @@ final class MacAppsStore: ObservableObject {
             bring(in: url, copied: copied)
         case let .failure(error):
             HengeLog.log("macapps", "the file picker failed: \(error)")
-            problem = "The file couldn't be opened: \(error.localizedDescription)"
+            problem = "The file couldn't be opened: %@".locFormat(error.localizedDescription)
         }
     }
 
@@ -356,7 +356,7 @@ struct MacAppRunView: View {
             HengeLog.log("macapps", "\(exe) returned \(rc)\(why.isEmpty ? "" : ": \(why)")")
             await MainActor.run {
                 output = String(text.suffix(20000))
-                result = rc == -1 && !why.isEmpty ? "Could not run it: \(why)" : "Finished with code \(rc)."
+                result = rc == -1 && !why.isEmpty ? "Could not run it: %@".locFormat(why) : "Finished with code %lld.".locFormat(Int(rc))
                 running = false
             }
         }
@@ -379,7 +379,7 @@ private struct GitHubConnector: View {
         DeskHeading("GitHub")
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(saved ? (login.isEmpty ? "Connected" : "Connected as \(login)") : "Not connected")
+                Text(saved ? (login.isEmpty ? "Connected".loc : "Connected as %@".locFormat(login)) : "Not connected".loc)
                     .font(.system(size: 17, weight: .semibold)).foregroundStyle(saved ? Desk.good : Desk.text)
                 Spacer()
                 if checking { ProgressView() }
@@ -394,8 +394,8 @@ private struct GitHubConnector: View {
                 .font(.system(size: 15))
             }
             if !problem.isEmpty { Text(problem).font(.system(size: 13)).foregroundStyle(.red) }
-            Text(saved ? "Claude can read and save to the repositories you allowed. A change here counts for GitHub's own tools after Henge is opened again."
-                 : "For private repositories, saving work, pull requests and issues. On GitHub's page choose the repositories (Only select repositories), then Generate and copy. It stays in this iPhone's Keychain and, while Claude runs, in a file only Henge reads. Public repositories need none.")
+            Text((saved ? "Claude can read and save to the repositories you allowed. A change here counts for GitHub's own tools after Henge is opened again."
+                  : "For private repositories, saving work, pull requests and issues. On GitHub's page choose the repositories (Only select repositories), then Generate and copy. It stays in this iPhone's Keychain and, while Claude runs, in a file only Henge reads. Public repositories need none.").loc)
                 .font(.system(size: 13)).foregroundStyle(Desk.dim)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(17).deskCard()
@@ -415,16 +415,16 @@ private struct GitHubConnector: View {
             let code = (r as? HTTPURLResponse)?.statusCode ?? 0
             let name = ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["login"] as? String ?? ""
             guard code == 200 else {
-                problem = code == 401 ? "GitHub does not accept this token: it may be mistyped or have expired." : "GitHub answered \(code)."
+                problem = code == 401 ? "GitHub does not accept this token: it may be mistyped or have expired.".loc : "GitHub answered %lld.".locFormat(code)
                 return
             }
             if keep {
-                guard GitHubToken.write(t) else { problem = "The Keychain refused it."; return }
+                guard GitHubToken.write(t) else { problem = "The Keychain refused it.".loc; return }
                 token = ""
                 saved = true
                 HengeLog.log("macapps", "github: connected")
             }
             login = name
-        } catch { if keep { problem = "GitHub cannot be reached: \(error.localizedDescription)" } }
+        } catch { if keep { problem = "GitHub cannot be reached: %@".locFormat(error.localizedDescription) } }
     }
 }

@@ -67,14 +67,14 @@ final class TerminalSession: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { if n == self.saidCount { self.said = "" } }
     }
     func copy(_ s: String) {
-        guard !s.isEmpty else { note("Nothing to copy"); return }
+        guard !s.isEmpty else { note("Nothing to copy".loc); return }
         UIPasteboard.general.string = s
-        note("Copied")
+        note("Copied".loc)
     }
     func pasteClipboard() {
         let b = UIPasteboard.general
         guard let s = b.string ?? b.url?.absoluteString, !s.isEmpty else {
-            note(b.hasStrings || b.hasURLs ? "iOS refused: use the blue Paste button" : "Nothing to paste")
+            note((b.hasStrings || b.hasURLs ? "iOS refused: use the blue Paste button" : "Nothing to paste").loc)
             return
         }
         paste(s)
@@ -206,12 +206,12 @@ final class TerminalSession: ObservableObject {
             }, { code in
                 HengeLog.log("macapps", "terminal: the program ended with \(code)")
                 TerminalSession.shared.hasEnded()
-                DispatchQueue.main.async { TerminalSession.shared.status = "Ended (\(code)). Quit Henge to run it again." }
+                DispatchQueue.main.async { TerminalSession.shared.status = "Ended (%lld). Quit Henge to run it again.".locFormat(Int(code)) }
             }, &err, err.count)
             let why = String(cString: err)
             if rc != 0 { HengeLog.log("macapps", "terminal: could not start \(name): \(why)") }
             await MainActor.run {
-                self.status = rc == 0 ? "" : "Could not start it: \(why)"
+                self.status = rc == 0 ? "" : "Could not start it: %@".locFormat(why)
                 let (c, r) = self.read { ($0.cols, $0.rows) }
                 henge_tl_term_resize(Int32(c), Int32(r))
             }
@@ -242,7 +242,7 @@ final class TerminalUIView: UIView, UIKeyInput, UITextInputTraits, UIEditMenuInt
         c.baseForegroundColor = .black
         c.cornerStyle = .capsule
         let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in self?.stopCoasting(); self?.offset = 0; self?.setNeedsDisplay() })
-        b.accessibilityLabel = "Scroll to the bottom"
+        b.accessibilityLabel = "Scroll to the bottom".loc
         b.isHidden = true
         addSubview(b)
         return b
@@ -347,18 +347,18 @@ final class TerminalUIView: UIView, UIKeyInput, UITextInputTraits, UIEditMenuInt
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
         var items = [UIMenuElement]()
         let text = selectedText
-        if !text.isEmpty { items.append(UIAction(title: "Copy") { [weak self] _ in self?.session.copy(text); self?.deselect() }) }
+        if !text.isEmpty { items.append(UIAction(title: "Copy".loc) { [weak self] _ in self?.session.copy(text); self?.deselect() }) }
         if let u = session.read({ $0.link(row: heldAt.row, col: heldAt.col) }) {
-            items.append(UIAction(title: "Copy Link") { [weak self] _ in self?.session.copy(u.absoluteString); self?.deselect() })
-            items.append(UIAction(title: "Open Link") { [weak self] _ in self?.session.asked = u; self?.deselect() })
+            items.append(UIAction(title: "Copy Link".loc) { [weak self] _ in self?.session.copy(u.absoluteString); self?.deselect() })
+            items.append(UIAction(title: "Open Link".loc) { [weak self] _ in self?.session.asked = u; self?.deselect() })
         }
         // The system's own Paste asks nothing; Henge's reads the clipboard, which iOS may ask about.
         func command(_ e: UIMenuElement) -> UIMenuElement? {
             if let c = e as? UICommand { return c.action == #selector(paste(_:)) ? c : nil }
             return (e as? UIMenu)?.children.lazy.compactMap(command).first
         }
-        items.append(suggestedActions.lazy.compactMap(command).first ?? UIAction(title: "Paste") { [weak self] _ in self?.deselect(); self?.paste() })
-        items.append(UIAction(title: "Copy Everything") { [weak self] _ in guard let s = self?.session else { return }; s.copy(s.read { $0.allText }); self?.deselect() })
+        items.append(suggestedActions.lazy.compactMap(command).first ?? UIAction(title: "Paste".loc) { [weak self] _ in self?.deselect(); self?.paste() })
+        items.append(UIAction(title: "Copy Everything".loc) { [weak self] _ in guard let s = self?.session else { return }; s.copy(s.read { $0.allText }); self?.deselect() })
         return UIMenu(children: items)
     }
     // The system's own Copy and Paste: an external keyboard's, and the three-finger gestures.
