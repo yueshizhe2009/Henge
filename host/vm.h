@@ -31,6 +31,12 @@ typedef struct HvVmConfig {
        environment a framebuffer that size; hv_vm_boot_display hands either out. */
     const char *linux_kernel, *linux_initrd, *linux_cmdline;
     uint32_t fb_width, fb_height;
+    /* What the guest says it is (NULL: the vmapple defaults). serial (above), model and
+       soc_name go through the config region; product_name and model_id are fixed
+       up in the device tree while iBoot runs, which hardcodes them (dt_fixup.c).
+       model_id changes hw.model: experimental. Not applied to installer boots. */
+    const char *model, *soc_name;
+    const char *product_name, *model_id;
     /* JIT memory the host already has (iOS: granted by a debugger), or NULL to map it here. */
     void *jit_rx, *jit_rw;
     size_t jit_bytes;         /* 0: 1536 MB */

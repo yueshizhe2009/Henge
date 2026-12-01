@@ -702,6 +702,14 @@ struct SessionView: View {
             henge_vm_set_display_mm(0, 0)
         }
         HengeLog.log("session", "screen \(mac.screen.width)x\(mac.screen.height) retina \(mac.isRetina)")
+        if mac.reportHostIdentity == true {
+            let modelID = Device.snappedModelIdentifier(forOS: mac.osName)
+            henge_vm_set_identity(Device.chipName, Device.marketingName,
+                                  mac.reportHostModelID == true ? modelID : nil)
+            HengeLog.log("session", "About This Mac reports \(Device.marketingName) (model \(modelID))")
+        } else {
+            henge_vm_set_identity(nil, nil, nil)
+        }
         var rc: Int32 = -1
         if mac.isLinux {
             /* The Linux machine (docs/linux-machine.md): its kernel boots the root file system on its disk. No instant resume. */
